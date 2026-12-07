@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Graf Ko-Sitasi | IoT Research & Co-Citation Analysis{% endblock %}
+{% block head %}<link href="https://cdn.jsdelivr.net/npm/cytoscape-navigator@2.0.2/cytoscape.js-navigator.css" rel="stylesheet">{% endblock %}
+
+{% block content %}
+<div class="content-heading">
+    <div><div class="eyebrow">JARINGAN REFERENSI</div><h1>Graf Ko-Sitasi</h1>
+        <p>Node mewakili referensi; edge menghubungkan dua referensi yang dikutip bersama oleh artikel sumber.</p></div>
+    {% if extraction_ready %}<span class="date-chip"><i class="bi bi-diagram-3"></i> {{ unique_references }} node · {{ pair_count }} edge</span>{% endif %}
+</div>
+{% if extraction_ready %}
+<p class="graph-hint"><i class="bi bi-info-circle"></i> Ringkasan di atas mencakup seluruh jaringan. Filter bobot membatasi relasi yang digambar; tampilan graf dibatasi ke 500 node paling sering dikutip.</p>
+<section class="graph-toolbar panel">
+    <label class="search-control graph-search"><i class="bi bi-search"></i><input id="graph-search" placeholder="Cari referensi pada graf..." aria-label="Cari node graf"></label>
+    <label class="weight-filter">Bobot minimum <input id="min-weight" type="range" min="1" max="{{ max_weight }}" value="{{ default_weight }}"><span id="weight-value">{{ default_weight }}</span></label>
+    <div class="graph-actions">
+        <button class="icon-button" id="zoom-in" aria-label="Perbesar graf"><i class="bi bi-zoom-in"></i></button>
+        <button class="icon-button" id="zoom-out" aria-label="Perkecil graf"><i class="bi bi-zoom-out"></i></button>
+        <button class="button button-quiet" id="graph-reset"><i class="bi bi-arrow-clockwise"></i> Reset</button>
+    </div>
+</section>
+<section class="graph-layout">
+    <div class="panel graph-panel">
+        <div id="citation-graph" data-api-url="{{ url_for('kositasi.graph_data') }}" role="img" aria-label="Graf jaringan ko-sitasi"></div>
+        <div class="graph-legend"><span><i class="legend-dot"></i> Ukuran node = frekuensi kutipan</span><span><i class="legend-line"></i> Ketebalan edge = bobot ko-sitasi</span></div>
+    </div>
+    <aside class="panel node-details" id="node-details">
+        <div class="panel-heading"><div><h2>Detail jaringan</h2><p id="graph-status">Memuat jaringan...</p></div></div>
+        <div id="node-detail-content" class="node-detail-placeholder"><i class="bi bi-cursor"></i><span>Pilih node atau edge untuk melihat detailnya.</span></div>
+    </aside>
+</section>
+{% else %}
+<section class="panel empty-state">
+    <span class="empty-state-icon"><i class="bi bi-diagram-3"></i></span>
+    <h2>Graf belum memiliki data</h2>
+    <p>Ekstrak referensi dari PDF lokal terlebih dahulu. Graf akan dibangun dari artikel sumber dan kutipan yang benar-benar ditemukan.</p>
+    <a class="button button-primary" href="{{ url_for('kositasi.referensi') }}"><i class="bi bi-arrow-right"></i> Buka ekstraksi referensi</a>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if extraction_ready %}
+<script src="https://cdn.jsdelivr.net/npm/cytoscape@3.30.4/dist/cytoscape.min.js"></script>
+<script src="{{ url_for('kositasi.static', filename='js/graph.js') }}"></script>
+{% endif %}
+{% endblock %}

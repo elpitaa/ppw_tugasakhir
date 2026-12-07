@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% from "macros.html" import pager %}
+{% block title %}Web Crawling | IoT Research & Co-Citation Analysis{% endblock %}
+
+{% block content %}
+<div class="content-heading">
+    <div><div class="eyebrow">PENGUMPULAN DATA</div><h1>Web Crawling</h1>
+        <p>Ringkasan pencarian jurnal dan catatan status unduhan dari hasil crawling yang tersedia.</p></div>
+    <span class="date-chip"><i class="bi bi-calendar3"></i> Periode 2016–2026</span>
+</div>
+
+<section class="metric-grid metric-grid-three">
+    <article class="metric-card">
+        <div class="metric-top"><span>Total rekaman status</span><i class="bi bi-collection"></i></div>
+        <strong class="metric-value">{{ "{:,}".format(record_total).replace(",", ".") }}</strong>
+        <span class="metric-caption">catatan pada status_pdf.csv</span>
+    </article>
+    <article class="metric-card">
+        <div class="metric-top"><span>Berhasil menurut CSV</span><i class="bi bi-check2-circle"></i></div>
+        <strong class="metric-value">{{ "{:,}".format(pdf_success).replace(",", ".") }}</strong>
+        <span class="metric-caption">{{ "{:,}".format(local_pdf_count).replace(",", ".") }} berkas PDF ada di folder data/pdf</span>
+    </article>
+    <article class="metric-card">
+        <div class="metric-top"><span>Gagal menurut CSV</span><i class="bi bi-x-circle"></i></div>
+        <strong class="metric-value">{{ "{:,}".format(pdf_failed).replace(",", ".") }}</strong>
+        <span class="metric-caption">unduhan yang berstatus gagal</span>
+    </article>
+</section>
+
+<section class="panel section-panel">
+    <div class="panel-heading"><div><h2>Log pencarian jurnal</h2><p>Sumber, tanggal, kueri, dan catatan yang tersimpan</p></div>
+        <span class="panel-icon"><i class="bi bi-search"></i></span></div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead><tr><th>Database</th><th>Tanggal</th><th>Rentang</th><th>Jumlah hasil</th><th>Catatan</th></tr></thead>
+            <tbody>
+            {% for log in logs %}
+                <tr>
+                    <td><span class="database-name">{{ log.database }}</span></td>
+                    <td>{{ log.tanggal }}</td><td>{{ log.tahun }}</td>
+                    <td>{{ log.jumlah_hasil }}</td>
+                    <td class="table-muted">{{ log.catatan or "—" }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="5" class="empty-cell">Log pencarian tidak tersedia.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="panel section-panel">
+    <div class="panel-heading"><div><h2>Status unduhan PDF</h2><p>Baris yang cocok dengan filter ditampilkan dari file status_pdf.csv</p></div></div>
+    <form class="table-filters" method="get" action="{{ url_for('kositasi.crawling') }}">
+        <label class="search-control"><i class="bi bi-search"></i>
+            <input name="q" value="{{ query }}" placeholder="Cari judul, penulis, DOI..." aria-label="Cari status PDF">
+        </label>
+        <select name="status" class="select-control" aria-label="Filter status">
+            <option value="">Semua status</option>
+            <option value="Berhasil" {% if selected_status|lower == 'berhasil' %}selected{% endif %}>Berhasil</option>
+            <option value="Gagal" {% if selected_status|lower == 'gagal' %}selected{% endif %}>Gagal</option>
+        </select>
+        <button class="button button-primary" type="submit"><i class="bi bi-funnel"></i> Terapkan</button>
+    </form>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead><tr><th>Judul artikel</th><th>Sumber</th><th>Tahun</th><th>Status</th><th>Sumber PDF</th></tr></thead>
+            <tbody>
+            {% for row in rows %}
+                <tr>
+                    <td class="title-cell">{{ row.title or "Judul tidak tersedia" }}</td>
+                    <td>{{ row.source or "—" }}</td><td>{{ row.year or "—" }}</td>
+                    <td><span class="status-pill {{ 'status-success' if row.status_pdf|lower == 'berhasil' else 'status-failed' }}">{{ row.status_pdf or "Tidak diketahui" }}</span></td>
+                    <td class="table-muted">{{ row.sumber_pdf or row.alasan or "—" }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="5" class="empty-cell">Tidak ada status yang cocok dengan pencarian.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {{ pager(page, pages, total, query, status=selected_status) }}
+</section>
+{% endblock %}

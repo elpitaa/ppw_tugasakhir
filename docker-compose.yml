@@ -1,0 +1,17 @@
+services:
+  app:
+    build: .
+    ports:
+      - "9017:5000"
+    volumes:
+      - "./modules/kositasi/data/pdf:/app/modules/kositasi/data/pdf:ro"
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/healthz', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      retries: 3

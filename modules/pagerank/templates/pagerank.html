@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f8fb">
+    <title>Web Crawling &amp; PageRank | PPW</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="{{ url_for('kositasi.static', filename='css/style.css') }}" rel="stylesheet">
+    <link href="{{ url_for('pagerank.static', filename='css/pagerank.css') }}" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.28.1/cytoscape.min.js"></script>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="app-sidebar">
+            <a class="brand" href="{{ url_for('index') }}">
+                <span class="brand-mark"><i class="bi bi-diagram-3"></i></span>
+                <span class="brand-copy">
+                    <strong>PPW Web Mining</strong>
+                    <small>NETWORK ANALYSIS</small>
+                </span>
+            </a>
+            <div class="sidebar-section-label">PAGE RANK</div>
+            <nav class="sidebar-nav" aria-label="Navigasi PageRank">
+                <a class="nav-link active" href="{{ url_for('pagerank.index') }}">
+                    <i class="bi bi-globe2"></i><span>Web Crawling &amp; PageRank</span>
+                    <span class="nav-active-dot"></span>
+                </a>
+            </nav>
+            <div class="sidebar-section-label">MODUL LAIN</div>
+            <nav class="sidebar-nav" aria-label="Navigasi modul">
+                <a class="nav-link" href="{{ url_for('kositasi.dashboard') }}">
+                    <i class="bi bi-diagram-3"></i><span>IoT Research &amp; Ko-Sitasi</span>
+                </a>
+                <a class="nav-link" href="{{ url_for('index') }}">
+                    <i class="bi bi-house"></i><span>Beranda PPW</span>
+                </a>
+            </nav>
+            <div class="sidebar-bottom">
+                <div class="sidebar-project-mark"><i class="bi bi-share"></i></div>
+                <div>
+                    <strong>Web Crawling</strong>
+                    <span>PageRank · Analisis graf</span>
+                </div>
+            </div>
+        </aside>
+        <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+        <main class="main-area">
+            <header class="topbar">
+                <button class="menu-toggle" id="menu-toggle" type="button"
+                        aria-label="Buka navigasi" aria-controls="app-sidebar" aria-expanded="false">
+                    <i class="bi bi-list"></i>
+                </button>
+                <div class="breadcrumb-line">
+                    <span>PPW Web Mining</span><i class="bi bi-chevron-right"></i>
+                    <strong>Web Crawling &amp; PageRank</strong>
+                </div>
+                <div class="topbar-right">
+                    <span class="connection-indicator"><i class="bi bi-circle-fill"></i> Crawler lokal</span>
+                    <span class="topbar-divider"></span>
+                    <span class="topbar-avatar"><i class="bi bi-diagram-3"></i></span>
+                </div>
+            </header>
+            <section class="page-content">
+                <div class="content-heading">
+                    <div>
+                        <div class="eyebrow">ANALISIS STRUKTUR WEB</div>
+                        <h1>Web Crawling &amp; PageRank</h1>
+                        <p>Jelajahi tautan halaman secara bertahap, visualisasikan graf, dan bandingkan nilai PageRank.</p>
+                    </div>
+                    <span class="date-chip"><i class="bi bi-shield-check"></i> Crawling dengan batas aman</span>
+                </div>
+
+                <section class="panel section-panel crawl-form-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Pengaturan crawling</h2>
+                            <p>Tentukan halaman awal dan batas penjelajahan.</p>
+                        </div>
+                        <span class="panel-icon"><i class="bi bi-sliders"></i></span>
+                    </div>
+                    <form id="crawlForm"
+                          data-start-url="{{ url_for('pagerank.start_crawl') }}"
+                          data-status-url="{{ url_for('pagerank.status') }}"
+                          data-graph-url="{{ url_for('pagerank.get_graph') }}"
+                          data-pagerank-url="{{ url_for('pagerank.get_pagerank') }}">
+                        <div class="crawl-fields">
+                            <label class="crawl-field crawl-field-wide" for="url">
+                                Starting URL
+                                <input class="crawl-input" type="url" id="url" placeholder="https://example.com" required>
+                            </label>
+                            <label class="crawl-field" for="maxDepth">
+                                Maximum Depth
+                                <input class="crawl-input" type="number" id="maxDepth" value="2" min="0" max="4" required>
+                            </label>
+                            <label class="crawl-field" for="maxPages">
+                                Maximum Page
+                                <input class="crawl-input" type="number" id="maxPages" value="20" min="1" max="50" required>
+                            </label>
+                            <div class="crawl-submit">
+                                <button class="button button-primary" type="submit" id="crawlButton">
+                                    <i class="bi bi-play-fill"></i> Start Crawling
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </section>
+
+                <section class="metric-grid metric-grid-three crawl-metrics" id="statsSection" aria-label="Hasil crawling">
+                    <article class="metric-card">
+                        <div class="metric-top"><span>Halaman dikunjungi</span><i class="bi bi-file-earmark-check"></i></div>
+                        <strong class="metric-value" id="pagesCrawled">0</strong>
+                        <span class="metric-caption">halaman berhasil diambil</span>
+                    </article>
+                    <article class="metric-card">
+                        <div class="metric-top"><span>Tautan ditemukan</span><i class="bi bi-link-45deg"></i></div>
+                        <strong class="metric-value" id="linksFound">0</strong>
+                        <span class="metric-caption">relasi tautan pada hasil crawling</span>
+                    </article>
+                    <article class="metric-card">
+                        <div class="metric-top"><span>Progres crawling</span><i class="bi bi-speedometer2"></i></div>
+                        <strong class="metric-value"><span id="progressValue">0</span><span class="metric-percent">%</span></strong>
+                        <span class="metric-caption" id="statusText" role="status" aria-live="polite">Siap memulai crawling.</span>
+                    </article>
+                </section>
+
+                <div class="crawl-progress-track" role="progressbar" aria-label="Progres crawling"
+                     aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                    <div id="progressBar"></div>
+                </div>
+                <div id="warningMsg" class="crawl-warning" role="status" aria-live="polite"></div>
+                <div id="errorMsg" class="crawl-error" role="alert"></div>
+
+                <section class="panel section-panel crawl-graph-panel" id="graphSection">
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Visualisasi graf</h2>
+                            <p>Setiap node mewakili halaman; edge menunjukkan tautan yang ditemukan.</p>
+                        </div>
+                        <span class="panel-icon"><i class="bi bi-diagram-3"></i></span>
+                    </div>
+                    <div class="crawl-graph-wrap">
+                        <div id="cy" role="img" aria-label="Graf tautan antarhalaman"></div>
+                        <div class="crawl-graph-empty" id="graphEmpty">
+                            <span class="empty-state-icon"><i class="bi bi-share"></i></span>
+                            <strong>Graf akan tampil di sini</strong>
+                            <span>Mulai crawling untuk membangun jaringan tautan halaman.</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel section-panel crawl-results-panel" id="pagerankSection">
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Analisis PageRank</h2>
+                            <p>Halaman diurutkan berdasarkan nilai PageRank tertinggi.</p>
+                        </div>
+                        <span class="panel-icon accent-green"><i class="bi bi-bar-chart-line"></i></span>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="data-table pagerank-table">
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Website</th>
+                                    <th>In-Degree</th>
+                                    <th>Out-Degree</th>
+                                    <th>PageRank</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pagerankBody"></tbody>
+                        </table>
+                    </div>
+                    <p class="empty-cell crawl-rank-empty" id="rankEmpty">Jalankan crawling untuk melihat hasil PageRank.</p>
+                </section>
+            </section>
+            <footer class="page-footer">
+                <span>PPW — Web Mining &amp; Network Analysis</span>
+                <span>Web Crawling &amp; PageRank</span>
+            </footer>
+        </main>
+    </div>
+    <script src="{{ url_for('kositasi.static', filename='js/app.js') }}"></script>
+    <script src="{{ url_for('pagerank.static', filename='js/app.js') }}"></script>
+</body>
+</html>

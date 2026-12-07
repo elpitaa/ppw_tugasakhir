@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "macros.html" import pager %}
+{% block title %}Data Jurnal | IoT Research & Co-Citation Analysis{% endblock %}
+
+{% block content %}
+<div class="content-heading">
+    <div><div class="eyebrow">KORPUS PENELITIAN</div><h1>Data Jurnal</h1>
+        <p>Telusuri metadata artikel dari hasil gabungan Scopus, Web of Science, dan sumber lainnya.</p></div>
+    <span class="date-chip"><i class="bi bi-database"></i> {{ "{:,}".format(total).replace(",", ".") }} hasil</span>
+</div>
+
+<section class="panel section-panel">
+    <form class="table-filters" method="get" action="{{ url_for('kositasi.jurnal') }}">
+        <label class="search-control search-control-wide"><i class="bi bi-search"></i>
+            <input name="q" value="{{ query }}" placeholder="Cari judul, penulis, DOI, atau sumber..." aria-label="Cari artikel">
+        </label>
+        <select name="year" class="select-control" aria-label="Filter tahun">
+            <option value="">Semua tahun</option>
+            {% for year in years %}<option value="{{ year }}" {% if year == selected_year %}selected{% endif %}>{{ year }}</option>{% endfor %}
+        </select>
+        <button class="button button-primary" type="submit"><i class="bi bi-funnel"></i> Filter</button>
+        {% if query or selected_year %}<a class="button button-quiet" href="{{ url_for('kositasi.jurnal') }}">Reset</a>{% endif %}
+    </form>
+    <div class="table-wrap">
+        <table class="data-table journal-table">
+            <thead><tr><th>No.</th><th>Judul jurnal</th><th>Penulis</th><th>Tahun</th><th>DOI</th><th>Sumber</th><th></th></tr></thead>
+            <tbody>
+            {% for row in rows %}
+                <tr>
+                    <td class="row-number">{{ (page - 1) * page_size + loop.index }}</td>
+                    <td class="title-cell">{{ row.title or "Judul tidak tersedia" }}</td>
+                    <td class="author-cell">{{ row.authors or "—" }}</td>
+                    <td>{{ row.year or "—" }}</td>
+                    <td>{% if row.doi %}<a class="doi-link" href="https://doi.org/{{ row.doi }}" target="_blank" rel="noopener">{{ row.doi }}</a>{% else %}<span class="table-muted">—</span>{% endif %}</td>
+                    <td><span class="source-tag">{{ row.source or "—" }}</span></td>
+                    <td><button class="icon-button journal-detail"
+                        data-title="{{ row.title }}" data-authors="{{ row.authors }}" data-year="{{ row.year }}"
+                        data-doi="{{ row.doi }}" data-source="{{ row.source }}" data-journal="{{ row.journal }}"
+                        data-abstract="{{ row.abstract }}" aria-label="Detail jurnal"><i class="bi bi-arrow-up-right"></i></button></td>
+                </tr>
+            {% else %}
+                <tr><td colspan="7" class="empty-cell">Tidak ada artikel yang cocok dengan filter.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {{ pager(page, pages, total, query, year=selected_year) }}
+</section>
+
+<dialog class="detail-dialog" id="journal-dialog">
+    <div class="dialog-heading"><div><span class="eyebrow">DETAIL ARTIKEL</span><h2 id="detail-title"></h2></div>
+        <button class="icon-button dialog-close" aria-label="Tutup detail"><i class="bi bi-x-lg"></i></button></div>
+    <dl class="detail-grid">
+        <div><dt>Penulis</dt><dd id="detail-authors"></dd></div><div><dt>Tahun</dt><dd id="detail-year"></dd></div>
+        <div><dt>Jurnal / prosiding</dt><dd id="detail-journal"></dd></div><div><dt>Sumber data</dt><dd id="detail-source"></dd></div>
+        <div class="detail-doi"><dt>DOI</dt><dd id="detail-doi"></dd></div>
+    </dl>
+    <div class="abstract-block"><h3>Abstrak</h3><p id="detail-abstract"></p></div>
+</dialog>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('kositasi.static', filename='js/jurnal.js') }}"></script>{% endblock %}

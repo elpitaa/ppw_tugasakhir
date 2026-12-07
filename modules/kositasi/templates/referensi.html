@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "macros.html" import pager %}
+{% block title %}Ekstraksi Referensi | IoT Research & Co-Citation Analysis{% endblock %}
+
+{% block content %}
+<div class="content-heading">
+    <div><div class="eyebrow">PARSING DOKUMEN PDF</div><h1>Ekstraksi Referensi</h1>
+        <p>Ambil daftar pustaka dari PDF lokal menggunakan PyMuPDF. Proses hanya berjalan saat tombol ekstraksi ditekan.</p></div>
+</div>
+
+<section class="extraction-banner">
+    <div class="extraction-icon"><i class="bi bi-file-earmark-text"></i></div>
+    <div class="extraction-copy">
+        <strong>{{ "Hasil ekstraksi tersedia" if extraction_ready else "Siap memproses PDF lokal" }}</strong>
+        <p>{{ "{:,}".format(unique_references).replace(",", ".") ~ " referensi unik telah tersedia." if extraction_ready else "Referensi, DOI, tahun, dan keterkaitan dengan artikel sumber akan disimpan ke CSV." }}</p>
+    </div>
+    {% if pdf_files_available %}
+    <form method="post" action="{{ url_for('kositasi.referensi') }}" onsubmit="return confirm('Mulai ekstraksi PDF? Proses ini dapat memerlukan beberapa menit.');">
+        <button class="button button-primary" type="submit"><i class="bi bi-play-fill"></i> {{ "Jalankan ulang" if extraction_ready else "Mulai ekstraksi" }}</button>
+    </form>
+    {% endif %}
+</section>
+
+{% if not pdf_files_available %}
+<div class="data-note"><i class="bi bi-info-circle"></i><span>PDF sumber tidak disertakan karena izin distribusinya belum diverifikasi. Hasil ekstraksi yang sudah tersedia tetap dapat dilihat; ekstraksi baru hanya tersedia setelah Anda menambahkan PDF yang berhak digunakan ke folder data/pdf.</span></div>
+{% endif %}
+
+{% if extraction_ready %}
+<section class="panel section-panel">
+    <div class="panel-heading"><div><h2>Referensi yang diekstrak</h2><p>Data aktual dari referensi_ekstraksi.csv</p></div>
+        <span class="panel-icon accent-green"><i class="bi bi-book"></i></span></div>
+    <form class="table-filters" method="get" action="{{ url_for('kositasi.referensi') }}">
+        <label class="search-control search-control-wide"><i class="bi bi-search"></i>
+            <input name="q" value="{{ query }}" placeholder="Cari kutipan, judul, penulis, DOI..." aria-label="Cari referensi">
+        </label>
+        <button class="button button-primary" type="submit"><i class="bi bi-search"></i> Cari</button>
+    </form>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead><tr><th>Artikel sumber</th><th>Referensi / kutipan</th><th>Penulis</th><th>Tahun</th><th>DOI</th></tr></thead>
+            <tbody>
+            {% for row in rows %}
+                <tr><td class="title-cell">{{ row.source_title or row.source_pdf }}</td>
+                    <td class="citation-cell">{{ row.reference_text }}</td>
+                    <td>{{ row.reference_authors or "—" }}</td><td>{{ row.reference_year or "—" }}</td>
+                    <td>{% if row.doi %}<a class="doi-link" href="https://doi.org/{{ row.doi }}" target="_blank" rel="noopener">{{ row.doi }}</a>{% else %}<span class="table-muted">—</span>{% endif %}</td></tr>
+            {% else %}<tr><td colspan="5" class="empty-cell">Tidak ada referensi yang cocok.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {{ pager(page, pages, total, query) }}
+</section>
+
+<section class="panel section-panel">
+    <div class="panel-heading"><div><h2>PDF yang gagal diproses</h2><p>{{ failures | length }} file dicatat dalam pdf_gagal_diproses.csv</p></div></div>
+    <div class="table-wrap"><table class="data-table">
+        <thead><tr><th>Nama PDF</th><th>Artikel sumber</th><th>Alasan</th></tr></thead>
+        <tbody>
+        {% for failure in failures[:10] %}
+            <tr><td>{{ failure.source_pdf }}</td><td>{{ failure.source_title or "—" }}</td><td class="table-muted">{{ failure.error }}</td></tr>
+        {% else %}<tr><td colspan="3" class="empty-cell">Belum ada file gagal diproses.</td></tr>{% endfor %}
+        </tbody>
+    </table></div>
+</section>
+{% else %}
+<section class="panel empty-state">
+    <span class="empty-state-icon"><i class="bi bi-file-earmark-pdf"></i></span>
+    <h2>Belum ada hasil ekstraksi</h2>
+    <p>Tambahkan PDF yang berhak Anda gunakan ke folder data/pdf, lalu jalankan ekstraksi secara manual untuk membentuk data ko-sitasi.</p>
+</section>
+{% endif %}
+{% endblock %}

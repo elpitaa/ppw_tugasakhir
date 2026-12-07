@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Ringkasan | IoT Research & Co-Citation Analysis{% endblock %}
+
+{% block content %}
+<div class="content-heading">
+    <div>
+        <div class="eyebrow">TINJAUAN LITERATUR SISTEMATIS</div>
+        <h1>Peta Bibliometrik Penelitian IoT Penyiraman Tanaman</h1>
+        <p>Ringkasan data crawling, ketersediaan PDF, dan analisis ko-sitasi dari dataset penelitian.</p>
+    </div>
+    <span class="date-chip"><i class="bi bi-calendar3"></i> Rentang kajian 2016–2026</span>
+</div>
+
+<section class="metric-grid" aria-label="Statistik penelitian">
+    <article class="metric-card">
+        <div class="metric-top"><span>Artikel ditemukan</span><i class="bi bi-journals"></i></div>
+        <strong class="metric-value">{{ "{:,}".format(total_journals).replace(",", ".") }}</strong>
+        <span class="metric-caption">rekaman pada hasil gabungan</span>
+    </article>
+    <article class="metric-card">
+        <div class="metric-top"><span>PDF berhasil</span><i class="bi bi-file-earmark-check"></i></div>
+        <strong class="metric-value">{{ "{:,}".format(pdf_success).replace(",", ".") }}</strong>
+        <span class="metric-caption">status pada catatan crawling</span>
+    </article>
+    <article class="metric-card">
+        <div class="metric-top"><span>PDF gagal</span><i class="bi bi-file-earmark-x"></i></div>
+        <strong class="metric-value">{{ "{:,}".format(pdf_failed).replace(",", ".") }}</strong>
+        <span class="metric-caption">status pada catatan crawling</span>
+    </article>
+    <article class="metric-card">
+        <div class="metric-top"><span>Referensi unik</span><i class="bi bi-bookmarks"></i></div>
+        <strong class="metric-value metric-value-small">{{ "{:,}".format(total_references).replace(",", ".") if reference_ready else "—" }}</strong>
+        <span class="metric-caption">{{ "hasil ekstraksi aktual" if reference_ready else "belum diekstrak dari PDF" }}</span>
+    </article>
+    <article class="metric-card">
+        <div class="metric-top"><span>Node graf</span><i class="bi bi-diagram-2"></i></div>
+        <strong class="metric-value metric-value-small">{{ "{:,}".format(total_nodes).replace(",", ".") if reference_ready else "—" }}</strong>
+        <span class="metric-caption">referensi pada jaringan</span>
+    </article>
+    <article class="metric-card">
+        <div class="metric-top"><span>Edge ko-sitasi</span><i class="bi bi-share"></i></div>
+        <strong class="metric-value metric-value-small">{{ "{:,}".format(total_edges).replace(",", ".") if reference_ready else "—" }}</strong>
+        <span class="metric-caption">pasangan dikutip bersama</span>
+    </article>
+</section>
+
+{% if pdf_success != pdf_file_count %}
+<div class="data-note">
+    <i class="bi bi-info-circle"></i>
+    <span>Catatan dataset: CSV mencatat {{ pdf_success }} unduhan berhasil, sementara folder salinan berisi {{ pdf_file_count }} PDF. Angka ditampilkan terpisah sesuai sumbernya.</span>
+</div>
+{% endif %}
+
+<section class="chart-grid">
+    <article class="panel chart-panel">
+        <div class="panel-heading">
+            <div><h2>Jurnal berdasarkan tahun</h2><p>Jumlah artikel pada hasil gabungan</p></div>
+            <span class="panel-icon"><i class="bi bi-bar-chart"></i></span>
+        </div>
+        <div class="chart-container"><canvas id="year-chart" aria-label="Grafik jumlah jurnal berdasarkan tahun"></canvas></div>
+    </article>
+    <article class="panel chart-panel">
+        <div class="panel-heading">
+            <div><h2>Status unduhan PDF</h2><p>Status berdasarkan CSV crawling</p></div>
+            <span class="panel-icon accent-orange"><i class="bi bi-cloud-arrow-down"></i></span>
+        </div>
+        <div class="chart-container chart-container-doughnut"><canvas id="pdf-chart" aria-label="Grafik status unduhan PDF"></canvas></div>
+    </article>
+</section>
+
+<section class="bottom-grid">
+    <article class="panel source-panel">
+        <div class="panel-heading">
+            <div><h2>Sumber pencarian</h2><p>Asal data pada status PDF</p></div>
+            <span class="text-link">{{ source_counts | length }} sumber</span>
+        </div>
+        <div class="source-list">
+            {% for source, count in source_counts.items() %}
+                <div class="source-row">
+                    <span class="source-dot source-dot-{{ loop.index }}"></span>
+                    <span class="source-name">{{ source or "Tidak diketahui" }}</span>
+                    <strong>{{ "{:,}".format(count).replace(",", ".") }}</strong>
+                </div>
+            {% else %}
+                <p class="empty-note">Data sumber belum tersedia.</p>
+            {% endfor %}
+        </div>
+    </article>
+    <article class="panel analysis-panel">
+        <div class="panel-heading">
+            <div><h2>Analisis ko-sitasi</h2><p>Hubungan referensi yang dirujuk bersama</p></div>
+            <span class="panel-icon accent-green"><i class="bi bi-diagram-3"></i></span>
+        </div>
+        {% if reference_ready %}
+            <div class="analysis-summary">
+                <strong>{{ "{:,}".format(total_references).replace(",", ".") }}</strong>
+                <span>referensi unik dalam {{ "{:,}".format(total_edges).replace(",", ".") }} pasangan ko-sitasi.</span>
+            </div>
+            <a class="text-action" href="{{ url_for('kositasi.analisis') }}">Lihat analisis lengkap <i class="bi bi-arrow-up-right"></i></a>
+        {% else %}
+            <div class="analysis-pending">
+                <span class="pending-icon"><i class="bi bi-hourglass-split"></i></span>
+                <div><strong>Ekstraksi belum dijalankan</strong><p>Proses PDF lokal untuk membentuk jaringan dari referensi aktual.</p></div>
+            </div>
+            <a class="text-action" href="{{ url_for('kositasi.referensi') }}">Buka ekstraksi referensi <i class="bi bi-arrow-up-right"></i></a>
+        {% endif %}
+    </article>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+    window.dashboardCharts = {
+        years: {{ year_labels | tojson }},
+        yearCounts: {{ year_values | tojson }},
+        statusLabels: {{ status_labels | tojson }},
+        statusCounts: {{ status_values | tojson }}
+    };
+</script>
+<script src="{{ url_for('kositasi.static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

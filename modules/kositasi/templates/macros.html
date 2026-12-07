@@ -1,0 +1,19 @@
+{% macro pager(page, pages, total, query='', year='', status='') %}
+<div class="pagination-row">
+    <span class="result-count">Menampilkan halaman <strong>{{ page }}</strong> dari <strong>{{ pages }}</strong> · {{ total }} data</span>
+    <nav class="pagination-controls" aria-label="Pagination">
+        <a class="page-button{% if page <= 1 %} disabled{% endif %}"
+           href="{{ url_for(request.endpoint, page=page-1, q=query or none, year=year or none, status=status or none) }}"
+           aria-label="Halaman sebelumnya"><i class="bi bi-chevron-left"></i></a>
+        {% set start = [1, page - 2] | max %}
+        {% set end = [pages, page + 2] | min %}
+        {% for number in range(start, end + 1) %}
+            <a class="page-button{% if number == page %} current{% endif %}"
+               href="{{ url_for(request.endpoint, page=number, q=query or none, year=year or none, status=status or none) }}">{{ number }}</a>
+        {% endfor %}
+        <a class="page-button{% if page >= pages %} disabled{% endif %}"
+           href="{{ url_for(request.endpoint, page=page+1, q=query or none, year=year or none, status=status or none) }}"
+           aria-label="Halaman berikutnya"><i class="bi bi-chevron-right"></i></a>
+    </nav>
+</div>
+{% endmacro %}

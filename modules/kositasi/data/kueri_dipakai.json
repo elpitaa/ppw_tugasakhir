@@ -1,0 +1,20 @@
+{
+  "tahun_mulai": 2016,
+  "tahun_akhir": 2026,
+  "scopus": "TITLE-ABS-KEY((\"Internet of Things\" OR IoT OR \"smart farming\" OR \"smart agriculture\" OR \"wireless sensor network\" OR WSN OR ESP32) AND (irrigat* OR watering OR fertigation OR \"automatic watering\" OR \"automated irrigation\") AND (\"soil moisture\" OR \"soil humidity\" OR \"soil water content\" OR \"soil water\" OR \"soil moisture sensor\")) AND (DOCTYPE(ar) OR DOCTYPE(cp)) AND LANGUAGE(english)",
+  "wos": "TS=(\"Internet of Things\" OR IoT OR \"smart farming\" OR \"smart agriculture\" OR \"wireless sensor network\" OR WSN OR ESP32) AND TS=(irrigat* OR watering OR fertigation OR \"automatic watering\" OR \"automated irrigation\") AND TS=(\"soil moisture\" OR \"soil humidity\" OR \"soil water content\" OR \"soil water\" OR \"soil moisture sensor\")",
+  "sciencedirect": [
+    {
+      "title": "IoT automatic irrigation and soil moisture",
+      "qs": "(\"Internet of Things\" OR IoT OR \"smart farming\" OR \"smart agriculture\" OR \"wireless sensor network\" OR WSN OR ESP32) AND (irrigat* OR watering OR fertigation OR \"automatic watering\" OR \"automated irrigation\") AND (\"soil moisture\" OR \"soil humidity\" OR \"soil water content\" OR \"soil water\" OR \"soil moisture sensor\")"
+    },
+    {
+      "title": "Smart farming and automatic watering",
+      "qs": "(\"smart farming\" OR \"smart agriculture\") AND (irrigat* OR watering OR fertigation OR \"automatic watering\" OR \"automated irrigation\") AND (\"soil moisture\" OR \"soil humidity\" OR \"soil water content\" OR \"soil water\" OR \"soil moisture sensor\")"
+    },
+    {
+      "title": "IoT soil moisture monitoring and irrigation",
+      "qs": "(IoT OR \"Internet of Things\" OR ESP32) AND (irrigat* OR watering OR fertigation OR \"automatic watering\" OR \"automated irrigation\") AND (\"soil moisture\" OR \"soil humidity\" OR \"soil water content\" OR \"soil water\" OR \"soil moisture sensor\")"
+    }
+  ]
+}

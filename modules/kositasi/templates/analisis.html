@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Analisis Ko-Sitasi | IoT Research & Co-Citation Analysis{% endblock %}
+
+{% block content %}
+<div class="content-heading">
+    <div><div class="eyebrow">HASIL BIBLIOMETRIK</div><h1>Analisis Ko-Sitasi</h1>
+        <p>Frekuensi kutipan, pasangan referensi yang dirujuk bersama, dan kelompok pada jaringan.</p></div>
+</div>
+{% if extraction_ready %}
+<section class="metric-grid metric-grid-three">
+    <article class="metric-card"><div class="metric-top"><span>Referensi unik</span><i class="bi bi-bookmarks"></i></div>
+        <strong class="metric-value">{{ "{:,}".format(unique_references).replace(",", ".") }}</strong><span class="metric-caption">node referensi</span></article>
+    <article class="metric-card"><div class="metric-top"><span>Pasangan ko-sitasi</span><i class="bi bi-share"></i></div>
+        <strong class="metric-value">{{ "{:,}".format(pair_count).replace(",", ".") }}</strong><span class="metric-caption">edge berbobot pada jaringan</span></article>
+    <article class="metric-card"><div class="metric-top"><span>Entri kutipan</span><i class="bi bi-quote"></i></div>
+        <strong class="metric-value">{{ "{:,}".format(total_citations).replace(",", ".") }}</strong><span class="metric-caption">referensi terkait artikel sumber</span></article>
+</section>
+<section class="analysis-columns">
+    <article class="panel section-panel">
+        <div class="panel-heading"><div><h2>Referensi paling sering dikutip</h2><p>Ranking berdasarkan jumlah artikel sumber berbeda</p></div></div>
+        <div class="table-wrap"><table class="data-table">
+            <thead><tr><th>#</th><th>Referensi</th><th>Frekuensi</th></tr></thead>
+            <tbody>{% for item in top_references %}
+                <tr><td class="row-number">{{ loop.index }}</td><td class="title-cell">{{ item.label }}</td><td><span class="frequency-badge">{{ item.count }}</span></td></tr>
+            {% else %}<tr><td colspan="3" class="empty-cell">Belum ada referensi untuk dianalisis.</td></tr>{% endfor %}</tbody>
+        </table></div>
+    </article>
+    <article class="panel section-panel">
+        <div class="panel-heading"><div><h2>Pasangan ko-sitasi teratas</h2><p>Bobot = jumlah artikel yang mengutip keduanya</p></div></div>
+        <div class="table-wrap"><table class="data-table">
+            <thead><tr><th>Referensi A</th><th>Referensi B</th><th>Bobot</th></tr></thead>
+            <tbody>{% for pair in top_pairs %}
+                <tr><td class="citation-cell">{{ pair.left }}</td><td class="citation-cell">{{ pair.right }}</td><td><span class="frequency-badge">{{ pair.weight }}</span></td></tr>
+            {% else %}<tr><td colspan="3" class="empty-cell">Belum ada pasangan ko-sitasi.</td></tr>{% endfor %}</tbody>
+        </table></div>
+    </article>
+</section>
+<section class="panel section-panel">
+    <div class="panel-heading"><div><h2>Kelompok referensi</h2><p>Komunitas Louvain dihitung dari bobot jaringan ko-sitasi</p></div><span class="panel-icon accent-purple"><i class="bi bi-diagram-3"></i></span></div>
+    <div class="community-grid">{% for group in communities %}
+        <article class="community-card"><span>KELOMPOK {{ "%02d"|format(group.number) }}</span><strong>{{ group.size }} node</strong><p>{{ group.label }}</p></article>
+    {% else %}<p class="empty-note">Komunitas belum dapat dihitung tanpa edge ko-sitasi.</p>{% endfor %}</div>
+</section>
+{% else %}
+<section class="panel empty-state">
+    <span class="empty-state-icon"><i class="bi bi-bar-chart-line"></i></span>
+    <h2>Analisis menunggu ekstraksi referensi</h2>
+    <p>Angka, ranking, dan komunitas akan dihitung dari referensi PDF yang berhasil diproses. Tidak ada nilai contoh yang ditampilkan.</p>
+    <a class="button button-primary" href="{{ url_for('kositasi.referensi') }}"><i class="bi bi-arrow-right"></i> Mulai ekstraksi</a>
+</section>
+{% endif %}
+{% endblock %}

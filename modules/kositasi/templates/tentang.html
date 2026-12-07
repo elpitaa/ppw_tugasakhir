@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Tentang Proyek | IoT Research & Co-Citation Analysis{% endblock %}
+{% block content %}
+<div class="content-heading">
+    <div><div class="eyebrow">INFORMASI PENELITIAN</div><h1>Tentang Proyek</h1>
+        <p>Ruang kerja analisis literatur mengenai sistem penyiraman tanaman otomatis berbasis IoT.</p></div>
+</div>
+<section class="about-hero">
+    <span class="about-mark"><i class="bi bi-droplet-half"></i></span>
+    <div><div class="eyebrow">PENGGALIAN DAN PENAMBANGAN WEB</div>
+        <h2>Web Crawling dan Analisis Ko-Sitasi Jurnal pada Penelitian IoT Penyiraman Tanaman Otomatis</h2>
+        <p>Proyek ini memanfaatkan data hasil pencarian literatur yang telah dikumpulkan untuk memahami perkembangan topik dan keterhubungan referensi ilmiah.</p>
+    </div>
+</section>
+<section class="about-grid">
+    <article class="panel about-card"><span class="about-card-icon"><i class="bi bi-bullseye"></i></span><h3>Tujuan</h3>
+        <p>Mengorganisasi artikel terkait penyiraman otomatis berbasis IoT dan mengidentifikasi referensi yang menjadi fondasi bersama dalam publikasi penelitian.</p></article>
+    <article class="panel about-card"><span class="about-card-icon"><i class="bi bi-search"></i></span><h3>Sumber dan pencarian</h3>
+        <p>Dataset bersumber dari hasil pencarian Scopus, Web of Science, serta sumber lain yang tercatat pada log crawling. Rentang penelitian yang dikaji adalah 2016–2026.</p></article>
+    <article class="panel about-card"><span class="about-card-icon"><i class="bi bi-file-earmark-pdf"></i></span><h3>Ekstraksi referensi</h3>
+        <p>PyMuPDF membaca PDF lokal dan mendeteksi bagian References atau Bibliography. Hasilnya menyimpan teks kutipan dan metadata yang benar-benar dapat dikenali.</p></article>
+    <article class="panel about-card"><span class="about-card-icon"><i class="bi bi-diagram-3"></i></span><h3>Metode ko-sitasi</h3>
+        <p>Referensi menjadi node. Dua referensi terhubung jika dikutip bersama oleh artikel sumber yang sama; bobot edge menunjukkan banyaknya artikel yang mengutip pasangan itu.</p></article>
+</section>
+<section class="panel workflow-panel">
+    <div class="panel-heading"><div><h2>Alur analisis</h2><p>Dari data pencarian ke jaringan referensi</p></div></div>
+    <div class="workflow-steps">
+        <div><span>01</span><strong>Data hasil crawling</strong><p>CSV artikel, log pencarian, status unduhan, dan PDF tersalin.</p></div>
+        <i class="bi bi-arrow-right"></i>
+        <div><span>02</span><strong>Ekstraksi PDF</strong><p>Deteksi daftar pustaka dan pencatatan file yang gagal diproses.</p></div>
+        <i class="bi bi-arrow-right"></i>
+        <div><span>03</span><strong>Analisis jaringan</strong><p>Normalisasi, deduplikasi, pembobotan pasangan, dan pemetaan graf.</p></div>
+    </div>
+</section>
+{% endblock %}
